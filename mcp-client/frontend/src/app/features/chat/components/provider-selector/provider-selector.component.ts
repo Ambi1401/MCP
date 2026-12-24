@@ -1,3 +1,12 @@
-import { Component, EventEmitter, Output, input } from '@angular/core';
-@Component({selector:'app-provider-selector',standalone:true,template:`<label class="provider"><span>Provider</span><select [value]="value()" (change)="changed.emit($any($event.target).value)"><option value="gemini">Gemini</option><option value="openai">OpenAI</option></select></label>`,styles:[`.provider{display:flex;align-items:center;gap:8px;font-size:11px;color:#748078}.provider select{border:1px solid #e2e8e2;background:white;border-radius:7px;padding:8px 10px;color:#33423a;font:inherit}`]})
-export class ProviderSelectorComponent { value=input.required<'gemini'|'openai'>(); @Output() changed=new EventEmitter<'gemini'|'openai'>(); }
+import { Component, EventEmitter, Output, input } from "@angular/core";
+
+@Component({
+  selector: "app-provider-selector",
+  standalone: true,
+  templateUrl: "./provider-selector.component.html",
+  styleUrl: "./provider-selector.component.scss",
+})
+export class ProviderSelectorComponent {
+  value = input.required<"gemini" | "openai">();
+  @Output() changed = new EventEmitter<"gemini" | "openai">();
+}

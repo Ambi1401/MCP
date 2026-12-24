@@ -1,4 +1,28 @@
-import { Component, EventEmitter, Output, input } from '@angular/core';
-import { FormsModule } from '@angular/forms';
-@Component({selector:'app-chat-input',standalone:true,imports:[FormsModule],template:`<form (ngSubmit)="submit()"><textarea name="question" [ngModel]="value()" (ngModelChange)="valueChange.emit($event)" (keydown)="keydown($event)" [disabled]="busy()" maxlength="2000" rows="2" placeholder="Ask about students, courses, or enrollments…"></textarea><div class="bottom"><small>Enter to send · Shift + Enter for a new line</small><button [disabled]="busy()||!value().trim()||!apiKeyPresent()">{{ busy()?'Working…':'Send ?' }}</button></div></form>`,styles:[`form{border:1px solid #dfe6df;border-radius:13px;background:white;padding:11px 12px;box-shadow:0 5px 22px #243b2f0b}textarea{display:block;width:100%;resize:vertical;min-height:52px;border:0;outline:0;font:14px/1.5 inherit;color:#33423a;background:transparent}.bottom{display:flex;align-items:center;justify-content:space-between}.bottom small{font-size:10px;color:#99a19b}button{border:0;border-radius:8px;background:#265f49;color:white;padding:9px 15px;font-weight:600;cursor:pointer}button:disabled{opacity:.48;cursor:not-allowed}`]})
-export class ChatInputComponent { value=input(''); busy=input(false); apiKeyPresent=input(false); @Output() valueChange=new EventEmitter<string>(); @Output() send=new EventEmitter<void>(); submit(){this.send.emit();} keydown(event:KeyboardEvent){if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();this.send.emit();}} }
+import { Component, EventEmitter, Output, input } from "@angular/core";
+import { FormsModule } from "@angular/forms";
+
+@Component({
+  selector: "app-chat-input",
+  standalone: true,
+  imports: [FormsModule],
+  templateUrl: "./chat-input.component.html",
+  styleUrl: "./chat-input.component.scss",
+})
+export class ChatInputComponent {
+  value = input("");
+  busy = input(false);
+  apiKeyPresent = input(false);
+  @Output() valueChange = new EventEmitter<string>();
+  @Output() send = new EventEmitter<void>();
+
+  submit() {
+    this.send.emit();
+  }
+
+  keydown(event: KeyboardEvent) {
+    if (event.key === "Enter" && !event.shiftKey) {
+      event.preventDefault();
+      this.send.emit();
+    }
+  }
+}

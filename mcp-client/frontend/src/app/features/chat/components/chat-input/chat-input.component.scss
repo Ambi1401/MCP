@@ -1,0 +1,45 @@
+form {
+  border: 1px solid #dfe6df;
+  border-radius: 13px;
+  background: white;
+  padding: 11px 12px;
+  box-shadow: 0 5px 22px #243b2f0b;
+}
+
+textarea {
+  display: block;
+  width: 100%;
+  resize: vertical;
+  min-height: 52px;
+  border: 0;
+  outline: 0;
+  font: 14px/1.5 inherit;
+  color: #33423a;
+  background: transparent;
+}
+
+.bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.bottom small {
+  font-size: 10px;
+  color: #99a19b;
+}
+
+button {
+  border: 0;
+  border-radius: 8px;
+  background: #265f49;
+  color: white;
+  padding: 9px 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+}

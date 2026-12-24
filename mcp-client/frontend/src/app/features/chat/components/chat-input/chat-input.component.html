@@ -1,0 +1,18 @@
+<form (ngSubmit)="submit()">
+  <textarea
+    name="question"
+    [ngModel]="value()"
+    (ngModelChange)="valueChange.emit($event)"
+    (keydown)="keydown($event)"
+    [disabled]="busy()"
+    maxlength="2000"
+    rows="2"
+    placeholder="Ask about students, courses, or enrollments…"
+  ></textarea>
+  <div class="bottom">
+    <small>Enter to send · Shift + Enter for a new line</small>
+    <button [disabled]="busy() || !value().trim() || !apiKeyPresent()">
+      {{ busy() ? "Working…" : "Send →" }}
+    </button>
+  </div>
+</form>

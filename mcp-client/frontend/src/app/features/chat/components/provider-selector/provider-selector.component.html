@@ -1,0 +1,10 @@
+<label class="provider">
+  <span>Provider</span>
+  <select
+    [value]="value()"
+    (change)="changed.emit($any($event.target).value)"
+  >
+    <option value="gemini">Gemini</option>
+    <option value="openai">OpenAI</option>
+  </select>
+</label>

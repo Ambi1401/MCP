@@ -1,0 +1,14 @@
+<article
+  class="message"
+  [class.user]="role() === 'user'"
+  [class.error]="error()"
+>
+  <div class="badge">{{ role() === "user" ? "You" : "AI" }}</div>
+  <div class="copy">
+    <div class="meta">
+      {{ role() === "user" ? "You" : "Assistant" }}
+      <time>{{ time() }}</time>
+    </div>
+    <p>{{ text() }}</p>
+  </div>
+</article>

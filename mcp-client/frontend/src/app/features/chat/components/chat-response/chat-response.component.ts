@@ -1,3 +1,14 @@
-import { Component, input } from '@angular/core';
-@Component({ selector:'app-chat-response', standalone:true, template:`<article class="message" [class.user]="role()==='user'" [class.error]="error()"><div class="badge">{{ role()==='user'?'You':'AI' }}</div><div class="copy"><div class="meta">{{ role()==='user'?'You':'Assistant' }} <time>{{ time() }}</time></div><p>{{ text() }}</p></div></article>`, styles:[`.message{display:flex;gap:12px;margin:18px 0;max-width:85%}.message.user{margin-left:auto;flex-direction:row-reverse}.badge{flex:none;width:34px;height:34px;display:grid;place-items:center;border-radius:11px;background:#e5f1e9;color:#286b51;font-size:11px;font-weight:700}.user .badge{background:#e9e9fb;color:#5456a3}.copy{min-width:0}.meta{font-size:11px;color:#758078}.meta time{margin-left:8px;color:#a3aaa5}.copy p{white-space:pre-wrap;line-height:1.55;margin:6px 0 0;font-size:14px;color:#33423a}.error p{color:#a84b40}`] })
-export class ChatResponseComponent { role=input.required<'user'|'assistant'>(); text=input.required<string>(); time=input.required<string>(); error=input(false); }
+import { Component, input } from "@angular/core";
+
+@Component({
+  selector: "app-chat-response",
+  standalone: true,
+  templateUrl: "./chat-response.component.html",
+  styleUrl: "./chat-response.component.scss",
+})
+export class ChatResponseComponent {
+  role = input.required<"user" | "assistant">();
+  text = input.required<string>();
+  time = input.required<string>();
+  error = input(false);
+}

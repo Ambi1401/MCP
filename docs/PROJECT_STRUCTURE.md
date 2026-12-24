@@ -15,9 +15,9 @@
 - `proxy.conf.json`: forwards `/api` to the AI Host on port 3000 during `ng serve`.
 - `src/main.ts`, `src/app/app.config.ts`, `src/app/app.routes.ts`: application bootstrap and routing.
 - `src/app/features/chat/pages/`: chat page component, template, and styles.
-- `src/app/features/chat/components/chat-input/`: question entry UI.
-- `src/app/features/chat/components/chat-response/`: response rendering UI.
-- `src/app/features/chat/components/provider-selector/`: Gemini/OpenAI selector.
+- `src/app/features/chat/components/chat-input/`: question entry UI with separate `.ts`, `.html`, and `.scss` files.
+- `src/app/features/chat/components/chat-response/`: response rendering UI with separate `.ts`, `.html`, and `.scss` files.
+- `src/app/features/chat/components/provider-selector/`: Gemini/OpenAI selector with separate `.ts`, `.html`, and `.scss` files.
 - `src/app/core/services/ai.service.ts`: HTTP client for `POST /api/chat`.
 - `src/app/core/services/auth.service.ts`: in-memory API key and provider state.
 - `src/app/core/interceptors/api-key.interceptor.ts`: adds `x-api-key`.

@@ -1,0 +1,16 @@
+.provider {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+  color: #748078;
+}
+
+.provider select {
+  border: 1px solid #e2e8e2;
+  background: white;
+  border-radius: 7px;
+  padding: 8px 10px;
+  color: #33423a;
+  font: inherit;
+}
