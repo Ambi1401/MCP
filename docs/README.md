@@ -15,4 +15,4 @@
 | [Decisions](./DECISIONS.md) | Architectural decisions visible in the code |
 | [Known issues and verification gaps](./KNOWN_ISSUES.md) | Important limitations and items requiring validation |
 
-These documents describe the repository implementation inspected when they were created. Source code is authoritative; update this index and relevant pages when implementation changes.
+These documents describe the repository implementation. Source code is authoritative; review the relevant pages in this index for every development change and update affected pages in the same change. Repository-wide contributor guidance lives in [AGENTS.md](../AGENTS.md).

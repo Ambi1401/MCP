@@ -12,6 +12,13 @@ At startup, the application creates the following indexes:
 | `courses` | `{ id: 1 }` | Unique, partial when `id` is a string |
 | `enrollments` | `{ studentId: 1, courseId: 1 }` | Unique, partial when both values are strings |
 
+`connectDatabase()` sends these index definitions to MongoDB on every server
+startup through `createIndexes()`. MongoDB reuses an equivalent existing index
+and creates it when it is missing. An existing index with a conflicting
+definition or options is not replaced automatically; index creation can fail
+with a conflict error. Changing an existing index may therefore require an
+explicit database migration or manual index removal.
+
 ## Collections and fields
 
 ### students

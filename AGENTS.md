@@ -31,8 +31,14 @@ This repository is a Node.js 24+ student-assistant application with three indepe
 1. Inspect the relevant implementation and tests before editing.
 2. Trace frontend → AI Host → provider → MCP client → MCP server → service → MongoDB where applicable.
 3. Make the smallest coherent change.
-4. Run the relevant package build/test commands (see `docs/TESTING.md`).
-5. Update affected docs and call out checks that could not be run.
+4. Review every page in `docs/` for impact whenever code, configuration, dependencies, routes, tools, schemas, runtime behavior, or setup changes. Update every affected page in the same change; if none apply, keep docs as-is.
+5. Keep `README.md`, `AGENTS.md`, `CLAUDE.md`, and `.github/copilot-instructions.md` consistent when project-wide setup or development rules change.
+6. Run the relevant package build/test commands (see `docs/TESTING.md`).
+7. Update affected docs and call out checks that could not be run.
+
+Documentation is part of each development change. Before finishing, compare
+the implementation with the docs index and relevant pages, and do not leave
+stale claims about the source behavior.
 
 ## Documentation map
 See `docs/PROJECT_STRUCTURE.md` for the complete source map and `docs/README.md` for the documentation index.
