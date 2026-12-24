@@ -1,0 +1,71 @@
+<main class="auth-page">
+  <section class="auth-card">
+    <a class="brand" href="/">campus<span>desk</span></a>
+    <p class="eyebrow">STUDENT SERVICES · MCP WORKSPACE</p>
+    <h1>{{ mode() === "login" ? "Welcome back" : "Create your account" }}</h1>
+    <p class="intro">
+      Sign in to access the student-management assistant.
+    </p>
+
+    <form (ngSubmit)="submit()">
+      @if (mode() === "register") {
+        <label>
+          <span>Name</span>
+          <input
+            name="name"
+            [ngModel]="name()"
+            (ngModelChange)="name.set($event)"
+            minlength="2"
+            maxlength="100"
+            autocomplete="name"
+            required
+          />
+        </label>
+      }
+      <label>
+        <span>Email</span>
+        <input
+          name="email"
+          type="email"
+          [ngModel]="email()"
+          (ngModelChange)="email.set($event)"
+          autocomplete="email"
+          required
+        />
+      </label>
+      <label>
+        <span>Password</span>
+        <input
+          name="password"
+          type="password"
+          [ngModel]="password()"
+          (ngModelChange)="password.set($event)"
+          minlength="8"
+          maxlength="72"
+          autocomplete="current-password"
+          required
+        />
+      </label>
+
+      @if (error()) {
+        <p class="error">{{ error() }}</p>
+      }
+
+      <button type="submit" [disabled]="busy()">
+        {{ busy() ? "Please wait…" : mode() === "login" ? "Sign in" : "Register" }}
+      </button>
+    </form>
+
+    @if (mode() === "login") {
+      <p class="switch-text">
+        New here?
+        <a class="switch" routerLink="/register">Create a user account</a>
+      </p>
+    } @else {
+      <p class="switch-text">
+        Already have an account?
+        <a class="switch" routerLink="/auth">Sign in</a>
+      </p>
+    }
+  </section>
+</main>

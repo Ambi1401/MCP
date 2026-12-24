@@ -55,6 +55,7 @@ sequenceDiagram
 - On success, it appends the returned answer.
 - On failure, it displays a user-facing message; a 401 gets a session-expired message and a network failure suggests checking the AI Host and proxy.
 - The access token and current user are held by the frontend AuthService in signals. The refresh token is HttpOnly and is not readable by Angular.
+- The `/` and `/auth` pages handle login, while `/register` handles account creation. Successful authentication navigates to `/chat`; an invalid or expired session navigates back to `/auth`.
 
 ## 4. AI Host behavior
 

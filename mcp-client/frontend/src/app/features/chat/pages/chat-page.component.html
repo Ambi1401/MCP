@@ -16,62 +16,6 @@
         </p>
       </div>
     </section>
-    @if (!auth.isLoggedIn()) {
-      <section class="auth-card">
-        <h2>{{ authMode() === "login" ? "Sign in" : "Create account" }}</h2>
-        <p>Use a database-backed account to access the student assistant.</p>
-        <form (ngSubmit)="submitAuth()">
-          @if (authMode() === "register") {
-            <label
-              >Name
-              <input
-                name="name"
-                [ngModel]="authName()"
-                (ngModelChange)="authName.set($event)"
-                minlength="2"
-                maxlength="100"
-                required
-              />
-            </label>
-          }
-          <label
-            >Email
-            <input
-              name="email"
-              type="email"
-              [ngModel]="authEmail()"
-              (ngModelChange)="authEmail.set($event)"
-              required
-            />
-          </label>
-          <label
-            >Password
-            <input
-              name="password"
-              type="password"
-              [ngModel]="authPassword()"
-              (ngModelChange)="authPassword.set($event)"
-              minlength="8"
-              maxlength="72"
-              required
-            />
-          </label>
-          @if (authError()) {
-            <p class="auth-error">{{ authError() }}</p>
-          }
-          <button type="submit" [disabled]="authBusy()">
-            {{ authBusy() ? "Please wait…" : authMode() === "login" ? "Sign in" : "Register" }}
-          </button>
-        </form>
-        <button
-          class="auth-switch"
-          type="button"
-          (click)="authMode.set(authMode() === 'login' ? 'register' : 'login')"
-        >
-          {{ authMode() === "login" ? "Create a user account" : "Use an existing account" }}
-        </button>
-      </section>
-    }
     @if (messages().length === 0) {
       <section class="welcome">
         <div class="spark">?</div>

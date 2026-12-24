@@ -7,6 +7,7 @@ import {
 } from "@angular/core";
 import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
 import { FormsModule } from "@angular/forms";
+import { Router } from "@angular/router";
 import { finalize } from "rxjs";
 import { AiService } from "../../../core/services/ai.service";
 import { AuthService } from "../../../core/services/auth.service";
@@ -30,15 +31,10 @@ export class ChatPageComponent implements OnInit {
   readonly auth = inject(AuthService);
   private readonly ai = inject(AiService);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly router = inject(Router);
   readonly question = signal("");
   readonly busy = signal(false);
   readonly messages = signal<ChatMessage[]>([]);
-  readonly authMode = signal<"login" | "register">("login");
-  readonly authEmail = signal("");
-  readonly authPassword = signal("");
-  readonly authName = signal("");
-  readonly authBusy = signal(false);
-  readonly authError = signal("");
   readonly suggestions = [
     "List the first 10 students",
     "Show all courses",
@@ -49,45 +45,16 @@ export class ChatPageComponent implements OnInit {
   ngOnInit() {
     this.auth.refresh().subscribe({
       error: (error: { status?: number }) => {
-        if (error.status !== 401) {
-          console.error("Session refresh failed.", error);
-        }
+        if (error.status === 401) void this.router.navigate(["/auth"]);
+        else console.error("Session refresh failed.", error);
       },
     });
   }
 
-  submitAuth() {
-    const email = this.authEmail().trim();
-    const password = this.authPassword();
-    const name = this.authName().trim();
-    if (!email || password.length < 8 || this.authBusy()) return;
-    if (this.authMode() === "register" && name.length < 2) return;
-
-    this.authBusy.set(true);
-    this.authError.set("");
-    const request =
-      this.authMode() === "register"
-        ? this.auth.register(email, password, name)
-        : this.auth.login(email, password);
-    request
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe({
-        next: () => {
-          this.authPassword.set("");
-          this.authBusy.set(false);
-        },
-        error: (error: { error?: { error?: string } }) => {
-          this.authError.set(error.error?.error || "Authentication failed.");
-          this.authBusy.set(false);
-        },
-      });
-  }
-
   logout() {
     this.auth.logout().subscribe({
-      error: (error: { error?: { error?: string } }) => {
-        this.authError.set(error.error?.error || "Logout failed.");
-      },
+      next: () => void this.router.navigate(["/auth"]),
+      error: () => void this.router.navigate(["/auth"]),
     });
   }
 
@@ -127,7 +94,10 @@ export class ChatPageComponent implements OnInit {
             ...list,
             this.message("assistant", text, true),
           ]);
-          if (err.status === 401) this.auth.clearSession();
+          if (err.status === 401) {
+            this.auth.clearSession();
+            void this.router.navigate(["/auth"]);
+          }
         },
       });
   }
