@@ -20,6 +20,7 @@ This repository is a Node.js 24+ student-assistant application with three indepe
 - Do not put API keys, MongoDB credentials, or real environment values in source control. Use the existing `.env.example` files as templates.
 - Keep provider-specific code in `mcp-client/backend/src/services/providers/`; keep MCP transport/discovery/execution concerns in `src/services/mcp/`.
 - Keep reusable Angular component templates and styles in adjacent `.html` and `.scss` files; do not add inline component templates or styles.
+- Keep Angular `HttpClient` flows as Observables and use `subscribe()` in components when the caller handles results reactively; avoid converting them to Promises unless a Promise-based API requires it.
 - Enforce authorization in the backend. User role must not execute destructive tools; admin role is required for `delete_student` and `remove_enrollment`.
 - Validate input at boundaries with the existing Zod schemas and preserve bounded request/tool limits.
 - Do not modify generated lockfiles unless dependencies change intentionally.

@@ -11,7 +11,7 @@ import { FormsModule } from "@angular/forms";
 export class ChatInputComponent {
   value = input("");
   busy = input(false);
-  apiKeyPresent = input(false);
+  authenticated = input(false);
   @Output() valueChange = new EventEmitter<string>();
   @Output() send = new EventEmitter<void>();
 

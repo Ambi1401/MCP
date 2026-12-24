@@ -11,7 +11,7 @@
   ></textarea>
   <div class="bottom">
     <small>Enter to send · Shift + Enter for a new line</small>
-    <button [disabled]="busy() || !value().trim() || !apiKeyPresent()">
+    <button [disabled]="busy() || !value().trim() || !authenticated()">
       {{ busy() ? "Working…" : "Send →" }}
     </button>
   </div>

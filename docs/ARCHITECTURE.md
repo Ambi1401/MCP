@@ -5,8 +5,8 @@
 The application is split into three independently installed Node.js packages:
 
 1. **Angular frontend** (`mcp-client/frontend`) renders the student-assistant chat UI, collects a provider choice and an API key, and sends chat requests to the AI Host through the Angular development proxy.
-2. **Express AI Host / MCP client** (`mcp-client/backend`) authenticates each request, chooses Gemini or OpenAI, discovers available MCP tools, converts their schemas to provider-specific function tools, and executes model-requested tools through an MCP client.
-3. **Express MCP server** (`mcp-server`) exposes the MCP protocol over Streamable HTTP and implements student, course, and enrollment operations against MongoDB.
+2. **Express AI Host / MCP client** (`mcp-client/backend`) verifies JWT access tokens, proxies database-backed login/register/refresh/logout requests, chooses Gemini or OpenAI, discovers available MCP tools, converts their schemas to provider-specific function tools, and executes model-requested tools through an MCP client.
+3. **Express MCP server** (`mcp-server`) exposes the MCP protocol over Streamable HTTP, owns account/password/refresh-token storage, and implements student, course, and enrollment operations against MongoDB.
 
 ## Runtime topology
 
@@ -14,6 +14,7 @@ The application is split into three independently installed Node.js packages:
 flowchart LR
   UI[Angular UI :4200] -->|/api via dev proxy| HOST[Express AI Host :3000]
   HOST -->|provider API| LLM[Gemini or OpenAI]
+  HOST -->|auth HTTP| MCP
   HOST -->|Streamable HTTP /mcp| MCP[MCP Server :3333]
   MCP --> DB[(MongoDB)]
 ```
@@ -24,14 +25,16 @@ The ports shown are defaults from the checked-in configuration. Both Express ser
 
 ### Frontend
 - Standalone Angular chat page and focused input, response, and provider-selector components.
-- `AuthService` holds the selected provider and API key in Angular signals (in-memory state).
-- `apiKeyInterceptor` adds `x-api-key` to outgoing requests when a key is present.
+- `AuthService` holds the access token, current user, provider, and refresh timer in Angular signals.
+- `jwtInterceptor` adds `Authorization: Bearer <token>` to authenticated requests.
+- Login/register/refresh/logout calls use the AI Host auth routes and a refresh-token HttpOnly cookie.
 - `AiService` posts to `/api/chat`.
 
 ### AI Host
 - Express app exposes health and chat routes.
 - Zod validates environment configuration at startup.
-- API-key middleware maps configured keys to `user` or `admin` roles.
+- JWT middleware verifies signed access tokens and maps `role` claims to `user` or `admin`.
+- Auth controller proxies register/login/refresh/logout to the MCP server and manages the refresh cookie.
 - Provider adapters run bounded function-call loops and return a text answer.
 - MCP modules manage a singleton connection, tool discovery, provider schema conversion, and tool execution.
 
@@ -39,6 +42,7 @@ The ports shown are defaults from the checked-in configuration. Both Express ser
 - Startup connects to MongoDB and creates indexes before listening.
 - MCP server registration composes tools, resources, and prompts.
 - Express adapter exposes the MCP handler at `/mcp` and a health route.
+- Dedicated auth routes issue access tokens and rotate refresh tokens.
 - Domain services own MongoDB query and mutation logic.
 
 ## Dependency and startup order
@@ -47,4 +51,4 @@ MongoDB → MCP server → AI Host → Angular frontend. The AI Host connects to
 
 ## Scope boundaries
 
-The MCP server does not call an LLM. The AI Host does not directly query MongoDB. The Angular frontend does not call Gemini, OpenAI, or the MCP server directly.
+The MCP server does not call an LLM. The AI Host does not directly query MongoDB. The Angular frontend does not call Gemini, OpenAI, or the MCP server directly. The MCP server remains the MongoDB owner for both student data and authentication data.

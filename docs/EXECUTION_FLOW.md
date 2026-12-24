@@ -16,13 +16,13 @@ sequenceDiagram
   participant U as User
   participant A as Angular
   participant H as AI Host
-  participant Auth as API-key middleware
+  participant Auth as JWT middleware
   participant P as Gemini/OpenAI
   participant M as MCP Server
   participant D as MongoDB
-  U->>A: Enter question, API key, provider
-  A->>H: POST /api/chat + x-api-key
-  H->>Auth: Validate key and assign role
+  U->>A: Enter question, access token, provider
+  A->>H: POST /api/chat + Bearer access token
+  H->>Auth: Verify JWT and assign role
   Auth-->>H: user/admin role
   H->>P: Send question and discovered tools
   P-->>H: Text or function calls
@@ -38,17 +38,27 @@ sequenceDiagram
   A-->>U: Append assistant message
 ```
 
+## 2.1 Auth request flow
+
+1. The Angular login/register form sends `POST /api/auth/login` or `POST /api/auth/register`.
+2. The AI Host forwards the request to the MCP server auth route.
+3. The MCP server checks the MongoDB `users` collection, hashes or verifies the password, and creates an access token plus an opaque refresh token.
+4. The AI Host stores the refresh token in an HttpOnly cookie and returns the access token/current user to Angular.
+5. Angular keeps the access token in memory and sends it as `Authorization: Bearer <token>`.
+6. Every nine minutes, Angular calls `POST /api/auth/refresh`; the AI Host forwards the HttpOnly refresh token to the MCP server, which rotates the refresh token and returns a new access token.
+7. Logout revokes the refresh token and clears the cookie.
+
 ## 3. Frontend behavior
 
-- The chat page blocks sending if the question is blank, the API key is blank, or a request is already in progress.
+- The chat page blocks sending if the question is blank, the access token is absent, or a request is already in progress.
 - It appends the user message before sending and clears the question field.
 - On success, it appends the returned answer.
-- On failure, it displays a user-facing message; a 401 gets a specific invalid-key message and a network failure suggests checking the AI Host and proxy.
-- The provider and API key are held by the frontend AuthService in signals; this service is in-memory state.
+- On failure, it displays a user-facing message; a 401 gets a session-expired message and a network failure suggests checking the AI Host and proxy.
+- The access token and current user are held by the frontend AuthService in signals. The refresh token is HttpOnly and is not readable by Angular.
 
 ## 4. AI Host behavior
 
-- `POST /api/chat` passes through API-key authentication.
+- `POST /api/chat` passes through JWT authentication.
 - Controller requires a non-empty string question up to 2,000 characters.
 - Provider selection comes from the request body or configured default.
 - Provider adapter discovers MCP tools for the caller's role and sends them to the selected model.

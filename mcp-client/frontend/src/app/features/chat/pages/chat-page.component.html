@@ -2,7 +2,7 @@
   <header class="top">
     <a class="brand" href="/">campus<span>desk</span></a>
     <div class="topright">
-      <span class="dot"></span>AI Host � MCP tools ready
+      <span class="dot"></span>JWT session · MCP tools ready
     </div>
   </header>
   <main>
@@ -16,6 +16,62 @@
         </p>
       </div>
     </section>
+    @if (!auth.isLoggedIn()) {
+      <section class="auth-card">
+        <h2>{{ authMode() === "login" ? "Sign in" : "Create account" }}</h2>
+        <p>Use a database-backed account to access the student assistant.</p>
+        <form (ngSubmit)="submitAuth()">
+          @if (authMode() === "register") {
+            <label
+              >Name
+              <input
+                name="name"
+                [ngModel]="authName()"
+                (ngModelChange)="authName.set($event)"
+                minlength="2"
+                maxlength="100"
+                required
+              />
+            </label>
+          }
+          <label
+            >Email
+            <input
+              name="email"
+              type="email"
+              [ngModel]="authEmail()"
+              (ngModelChange)="authEmail.set($event)"
+              required
+            />
+          </label>
+          <label
+            >Password
+            <input
+              name="password"
+              type="password"
+              [ngModel]="authPassword()"
+              (ngModelChange)="authPassword.set($event)"
+              minlength="8"
+              maxlength="72"
+              required
+            />
+          </label>
+          @if (authError()) {
+            <p class="auth-error">{{ authError() }}</p>
+          }
+          <button type="submit" [disabled]="authBusy()">
+            {{ authBusy() ? "Please wait…" : authMode() === "login" ? "Sign in" : "Register" }}
+          </button>
+        </form>
+        <button
+          class="auth-switch"
+          type="button"
+          (click)="authMode.set(authMode() === 'login' ? 'register' : 'login')"
+        >
+          {{ authMode() === "login" ? "Create a user account" : "Use an existing account" }}
+        </button>
+      </section>
+    }
     @if (messages().length === 0) {
       <section class="welcome">
         <div class="spark">?</div>
@@ -50,27 +106,23 @@
         <app-provider-selector
           [value]="auth.provider()"
           (changed)="auth.setProvider($event)"
-        /><label class="key"
-          ><span>API key</span
-          ><input
-            [type]="showKey() ? 'text' : 'password'"
-            [ngModel]="auth.apiKey()"
-            (ngModelChange)="auth.setApiKey($event)"
-            placeholder="Enter user or admin key"
-          /><button (click)="showKey.set(!showKey())" type="button">
-            {{ showKey() ? "Hide" : "Show" }}
-          </button></label
-        >
+        />
+        @if (auth.isLoggedIn()) {
+          <div class="session">
+            <span>{{ auth.user()?.email }} · {{ auth.user()?.role }}</span>
+            <button type="button" (click)="logout()">Sign out</button>
+          </div>
+        }
       </div>
       <app-chat-input
         [value]="question()"
         [busy]="busy()"
-        [apiKeyPresent]="!!auth.apiKey().trim()"
+        [authenticated]="auth.isLoggedIn()"
         (valueChange)="question.set($event)"
         (send)="send()"
       />
       <p class="privacy">
-        Your API key stays in this browser and is sent to your local AI Host.
+        Access tokens stay in memory. The refresh token is stored in an HttpOnly cookie.
       </p>
     </section>
   </main>

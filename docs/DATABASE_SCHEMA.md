@@ -11,6 +11,9 @@ At startup, the application creates the following indexes:
 | `students` | `{ id: 1 }` | Unique, partial when `id` exists |
 | `courses` | `{ id: 1 }` | Unique, partial when `id` is a string |
 | `enrollments` | `{ studentId: 1, courseId: 1 }` | Unique, partial when both values are strings |
+| `users` | `{ email: 1 }` | Unique |
+| `refresh_tokens` | `{ tokenHash: 1 }` | Unique |
+| `refresh_tokens` | `{ expiresAt: 1 }` | TTL; expires records at `expiresAt` |
 
 `connectDatabase()` sends these index definitions to MongoDB on every server
 startup through `createIndexes()`. MongoDB reuses an equivalent existing index
@@ -54,6 +57,28 @@ Fields:
 
 The list service supports filtering by either identifier and a limit (default 100; tool schema max 500).
 
+### users
+
+Fields:
+- `email`: normalized lowercase email; unique.
+- `name`: display name.
+- `passwordHash`: bcrypt password hash.
+- `role`: `user` or `admin`.
+- `createdAt`, `updatedAt`: timestamps.
+
+Registration creates `user` accounts. An optional bootstrap admin is created from `BOOTSTRAP_ADMIN_EMAIL` and `BOOTSTRAP_ADMIN_PASSWORD`.
+
+### refresh_tokens
+
+Fields:
+- `userId`: MongoDB user `_id`.
+- `tokenHash`: SHA-256 hash of the opaque refresh token.
+- `createdAt`: creation timestamp.
+- `expiresAt`: refresh-token expiration timestamp.
+- `revokedAt`: optional timestamp set during rotation or logout.
+
+The raw refresh token is returned to the AI Host and stored in an HttpOnly cookie. MongoDB stores only its hash.
+
 ## Important modeling notes
 
 - The repository does not include a formal migration system or a complete database JSON Schema validator.
@@ -61,3 +86,5 @@ The list service supports filtering by either identifier and a limit (default 10
 - Unique indexes enforce identifier uniqueness only where their partial filters match.
 - Enrollment uniqueness is enforced for records whose two identifiers are strings.
 - No foreign-key-like validation between student, course, and enrollment documents is visible in the service layer; do not assume referential integrity is enforced.
+- Passwords are never stored in plain text; only bcrypt hashes are stored.
+- Refresh tokens are rotated on every refresh and are revoked on logout.

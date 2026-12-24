@@ -9,6 +9,8 @@
 
 `mcp-server/src/app.js` adapts this MCP server to Express and mounts the Streamable HTTP handler at `/mcp`. The MCP server listens on port 3333 by default.
 
+The same MCP server also exposes dedicated auth HTTP routes (`/auth/register`, `/auth/login`, `/auth/refresh`, and `/auth/logout`). These routes are separate from MCP protocol methods and are called by the AI Host.
+
 ## Registered tools
 
 | Tool | Purpose | Role restriction in AI Host |
@@ -46,11 +48,14 @@ The prompt text asks the model to read a resource; the prompt handler itself doe
 ## AI Host MCP client
 
 The AI Host:
-1. Creates a single MCP Client and connects with `StreamableHTTPClientTransport` to `MCP_SERVER_URL`.
-2. Calls `listTools()` for tool discovery.
-3. Removes `delete_student` and `remove_enrollment` from discovery for user-role callers.
-4. Adapts each MCP input schema to OpenAI or Gemini function-tool shape, recursively removing `$schema` and `default` keys.
-5. Calls `callTool()` when the model requests a function call.
-6. Checks MCP `isError` and returns text content (or serialized result fallback).
+1. Verifies the JWT access token on `/api/chat`.
+2. Creates a single MCP Client and connects with `StreamableHTTPClientTransport` to `MCP_SERVER_URL`.
+3. Calls `listTools()` for tool discovery.
+4. Removes `delete_student` and `remove_enrollment` from discovery for user-role callers.
+5. Adapts each MCP input schema to OpenAI or Gemini function-tool shape, recursively removing `$schema` and `default` keys.
+6. Calls `callTool()` when the model requests a function call.
+7. Checks MCP `isError` and returns text content (or serialized result fallback).
+
+The AI Host forwards auth HTTP requests to the MCP server, but it does not directly access MongoDB. The MCP server owns password hashing, JWT issuance, refresh-token storage, and refresh-token rotation.
 
 The executor independently checks the caller role before executing destructive tools. This second check is intentional defense in depth; discovery filtering alone is not authorization.

@@ -14,9 +14,44 @@ Success response:
 { "ok": true }
 ```
 
+### POST `/api/auth/register`
+
+Creates a database-backed account with role `user`.
+
+```json
+{
+  "email": "student@example.com",
+  "password": "minimum-8-chars",
+  "name": "Student User"
+}
+```
+
+Success returns `{ accessToken, user }`. The refresh token is set as an HttpOnly cookie.
+
+### POST `/api/auth/login`
+
+Authenticates a database-backed account.
+
+```json
+{
+  "email": "student@example.com",
+  "password": "minimum-8-chars"
+}
+```
+
+Success returns `{ accessToken, user }`. The refresh token is set as an HttpOnly cookie.
+
+### POST `/api/auth/refresh`
+
+Uses the HttpOnly refresh cookie to rotate the refresh token and return a new access token.
+
+### POST `/api/auth/logout`
+
+Revokes the refresh token from the cookie and clears it.
+
 ### POST `/api/chat`
 
-Requires a valid `x-api-key` header. The key is mapped to either the `user` or `admin` role.
+Requires `Authorization: Bearer <access-token>`. The JWT role claim is either `user` or `admin`.
 
 Request:
 
@@ -29,7 +64,7 @@ Request:
 
 - `question`: required string, trimmed by the controller, non-empty, maximum 2,000 characters.
 - `provider`: optional; supported values are `gemini` and `openai`. If omitted, `AI_PROVIDER` is used.
-- Header: `x-api-key: <configured user or admin key>`.
+- Header: `Authorization: Bearer <access-token>`.
 
 Success response:
 
@@ -42,7 +77,7 @@ Success response:
 
 Error responses:
 - 400: invalid question, provider configuration missing, or unsupported provider.
-- 401: invalid or missing API key.
+- 401: invalid, expired, or missing access token.
 - 502: provider, MCP, or other upstream execution failure. Controller includes a `requestId` for logged failures.
 
 ## MCP server — default port 3333
@@ -56,6 +91,10 @@ Success response:
 ```json
 { "ok": true }
 ```
+
+### POST `/auth/register`, `/auth/login`, `/auth/refresh`, `/auth/logout`
+
+The MCP server exposes these database-backed auth endpoints for the AI Host. They are not MCP protocol methods. The AI Host forwards browser requests to them and manages the HttpOnly refresh cookie.
 
 ### `/mcp`
 

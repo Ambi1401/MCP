@@ -12,6 +12,8 @@ export async function connectDatabase() {
   const students = database.collection("students");
   const courses = database.collection("courses");
   const enrollments = database.collection("enrollments");
+  const users = database.collection("users");
+  const refreshTokens = database.collection("refresh_tokens");
 
   await Promise.all([
     students.createIndexes([
@@ -36,6 +38,22 @@ export async function connectDatabase() {
           studentId: { $type: "string" },
           courseId: { $type: "string" },
         },
+      },
+    ]),
+    users.createIndexes([
+      {
+        key: { email: 1 },
+        unique: true,
+      },
+    ]),
+    refreshTokens.createIndexes([
+      {
+        key: { tokenHash: 1 },
+        unique: true,
+      },
+      {
+        key: { expiresAt: 1 },
+        expireAfterSeconds: 0,
       },
     ]),
   ]);

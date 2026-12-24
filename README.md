@@ -4,8 +4,8 @@ Node.js 24 project with an Angular chat client, an Express AI Host/MCP client, a
 
 ## Structure
 
-- `mcp-client/frontend`: Angular chat interface, provider selector, and API key entry.
-- `mcp-client/backend`: Express AI Host, Gemini/OpenAI provider adapters, API-key auth, and MCP tool discovery/execution.
+- `mcp-client/frontend`: Angular chat interface, provider selector, and JWT login/register flow.
+- `mcp-client/backend`: Express AI Host, Gemini/OpenAI provider adapters, JWT verification, auth proxying, and MCP tool discovery/execution.
 - `mcp-server`: independent Streamable HTTP MCP server exposing student, course, and enrollment tools plus resources and prompts.
 - `docs/`: architecture, execution flow, API, database, MCP, AI, security, deployment, and testing documentation.
 
@@ -16,7 +16,9 @@ Start with [AGENTS.md](./AGENTS.md). Claude Code instructions are in [CLAUDE.md]
 ## Configure
 
 1. Start MongoDB and set `MONGODB_URI` / `MONGODB_DB` in `mcp-server/.env`.
-2. Set provider API credentials and unique `USER_API_KEY` / `ADMIN_API_KEY` values in `mcp-client/backend/.env`. Copy `.env.example` if needed.
+2. Set the same `JWT_SECRET` in `mcp-server/.env` and `mcp-client/backend/.env`. Copy `.env.example` files if needed.
+3. Set provider API credentials in `mcp-client/backend/.env`.
+4. Optionally set `BOOTSTRAP_ADMIN_EMAIL` and `BOOTSTRAP_ADMIN_PASSWORD` in `mcp-server/.env` to create an admin account.
 3. Keep `.env` files local; they are ignored by Git.
 
 ## Run
@@ -41,6 +43,6 @@ npm install
 npm start
 ```
 
-Open `http://localhost:4200`. Enter the user or admin key configured in `mcp-client/backend/.env`. Use the admin key for deletion operations. The frontend proxies `/api` to port 3000; the AI Host connects to the MCP server on port 3333.
+Open `http://localhost:4200`. Register a user account or sign in with the bootstrap admin account. The frontend receives a short-lived access token and stores the refresh token in an HttpOnly cookie. The frontend proxies `/api` to port 3000; the AI Host connects to the MCP server on port 3333.
 
 The MCP server must start before the AI Host.
