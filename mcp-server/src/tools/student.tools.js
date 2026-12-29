@@ -65,10 +65,7 @@ export function registerStudentTools(server) {
       description: "Update a student by id.",
       inputSchema: {
         id,
-        updates: z
-          .object(fields)
-          .partial()
-          .refine((value) => Object.keys(value).length > 0),
+        updates: z.object(fields).partial().refine((value) => Object.keys(value).length > 0),
       },
     },
     async ({ id: key, updates }) => ({

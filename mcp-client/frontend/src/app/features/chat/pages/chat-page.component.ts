@@ -1,10 +1,4 @@
-import {
-  Component,
-  DestroyRef,
-  inject,
-  OnInit,
-  signal,
-} from "@angular/core";
+import { Component, DestroyRef, inject, OnInit, signal } from "@angular/core";
 import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
 import { FormsModule } from "@angular/forms";
 import { Router } from "@angular/router";
@@ -62,11 +56,10 @@ export class ChatPageComponent implements OnInit {
     const q = this.question().trim();
     if (!q || !this.auth.isLoggedIn() || this.busy()) return;
     this.messages.update((list) => [...list, this.message("user", q)]);
-    console.log("messages", this.messages()); //debug
+    //console.log("messages", this.messages()); //debug
     this.question.set("");
     this.busy.set(true);
-    this.ai
-      .chat(q, this.auth.provider())
+    this.ai.chat(q, this.auth.provider())
       .pipe(
         takeUntilDestroyed(this.destroyRef),
         finalize(() => this.busy.set(false)),
@@ -80,7 +73,7 @@ export class ChatPageComponent implements OnInit {
               result.answer || "The assistant returned an empty response.",
             ),
           ]);
-          console.log("After APIcall the messages", this.messages()); //debug
+          //console.log("After APIcall the messages", this.messages()); //debug
         },
         error: (err: { status?: number; error?: { error?: string } }) => {
           const text =
@@ -89,7 +82,7 @@ export class ChatPageComponent implements OnInit {
               : err.status === 0
                 ? "Could not reach the AI Host. Start mcp-client/backend and check the Angular proxy."
                 : err.error?.error || "The AI request failed.";
-                console.error("AI request failed:", err); //debug
+          //console.error("AI request failed:", err); //debug
           this.messages.update((list) => [
             ...list,
             this.message("assistant", text, true),

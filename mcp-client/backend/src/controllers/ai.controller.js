@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { askAI } from "../services/ai.service.js";
+
 export async function postChat(req, res) {
   const { question, provider } = req.body ?? {};
   if (

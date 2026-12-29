@@ -1,4 +1,5 @@
 import { collection } from "../config/database.js";
+
 export function registerCourseResources(server) {
   server.registerResource(
     "courses",

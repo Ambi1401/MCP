@@ -9,6 +9,6 @@
       {{ role() === "user" ? "You" : "Assistant" }}
       <time>{{ time() }}</time>
     </div>
-    <p>{{ text() }}</p>
+    <markdown class="markdown-content" [data]="text()"></markdown>
   </div>
 </article>
