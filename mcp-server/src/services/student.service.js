@@ -1,5 +1,7 @@
 import { collection } from "../config/database.js";
+
 const escaped = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
 export const students = {
   list: ({ name, course, courseId, limit = 30 } = {}) => {
     const filter = {};
