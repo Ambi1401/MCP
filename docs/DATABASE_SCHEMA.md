@@ -30,7 +30,7 @@ Fields used by tools/services:
 - `id`: string identifier.
 - `name`: required on create; 2–100 characters.
 - `email`: required on create; validated as an email.
-- `age`: optional integer from 1 to 120.
+- `age`: optional integer from 1 to 120. Student tool inputs may provide it as a numeric string; Zod converts it to a number before persistence.
 - `course`: optional string up to 100 characters.
 - `courseId` and/or `courseIds`: queried by the student listing service when a course ID filter is supplied.
 - `createdAt`, `updatedAt`: timestamps added by create/update service operations.

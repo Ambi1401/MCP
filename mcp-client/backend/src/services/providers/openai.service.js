@@ -2,6 +2,11 @@ import OpenAI from "openai";
 import { env } from "../../config/env.js";
 import { getAvailableMcpTools } from "../mcp/mcp.discovery.js";
 import { asOpenAITools } from "../mcp/mcp.tool-adapter.js";
+import { selectToolsForQuestion } from "../mcp/mcp.tool-selector.js";
+import {
+  addResourceContext,
+  readRelevantMcpResources,
+} from "../mcp/mcp.resource-reader.js";
 import { executeMcpTool } from "../mcp/mcp.tool-executor.js";
 const MAX_ROUNDS = 5;
 export async function askOpenAI(question, role) {
@@ -10,10 +15,21 @@ export async function askOpenAI(question, role) {
       "OpenAI is not configured. Add OPENAI_API_KEY to mcp-client/backend/.env",
     );
   const ai = new OpenAI({ apiKey: env.OPENAI_API_KEY });
-  const tools = asOpenAITools(await getAvailableMcpTools(role));
+  const resources = await readRelevantMcpResources(question);
+  const availableTools = await getAvailableMcpTools(role);
+  const relevantTools = selectToolsForQuestion(
+    availableTools,
+    question,
+    resources.map((resource) => resource.name),
+  );
+  const tools = asOpenAITools(relevantTools);
+  const input = addResourceContext(question, resources);
+  console.log(
+    `===================availableTools, relevantTools, tools==============: ${JSON.stringify({ availableTools, relevantTools, tools }, null, 2)}`,
+  ); //debugging in terminal
   let response = await ai.responses.create({
     model: env.OPENAI_MODEL,
-    input: question,
+    input,
     tools,
   });
   for (let round = 0; round < MAX_ROUNDS; round++) {

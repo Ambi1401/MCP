@@ -40,6 +40,7 @@
 - `src/services/providers/gemini.service.js`, `openai.service.js`: LLM calls and function-call loops.
 - `src/services/mcp/mcp.connection.js`: singleton Streamable HTTP MCP connection.
 - `mcp.discovery.js`: discovers tools and filters destructive tools for users.
+- `mcp.resource-reader.js`: reads student/course resources for broad collection requests and formats them as model context.
 - `mcp.tool-adapter.js`: converts MCP input schemas to provider formats.
 - `mcp.tool-executor.js`: role-aware MCP tool execution.
 

@@ -52,9 +52,12 @@ The AI Host:
 2. Creates a single MCP Client and connects with `StreamableHTTPClientTransport` to `MCP_SERVER_URL`.
 3. Calls `listTools()` for tool discovery.
 4. Removes `delete_student` and `remove_enrollment` from discovery for user-role callers.
-5. Adapts each MCP input schema to OpenAI or Gemini function-tool shape, recursively removing `$schema` and `default` keys.
-6. Calls `callTool()` when the model requests a function call.
-7. Checks MCP `isError` and returns text content (or serialized result fallback).
+5. For broad requests about all, every, or 100 students or courses, calls `listResources()` and `readResource()` for the matching resource and includes its contents as model context.
+6. Omits the equivalent list/get tools when their data is supplied by a resource. Course enrollment ranking questions get `list_courses` and `list_enrollments`, without the single-course `get_course` tool.
+7. Selects remaining relevant tools from the question's domain and action. If no domain is recognized, it keeps the full role-allowed list.
+8. Adapts each selected MCP input schema to OpenAI or Gemini function-tool shape, recursively removing `$schema` and `default` keys.
+9. Calls `callTool()` when the model requests a function call.
+10. Checks MCP `isError` and returns text content (or serialized result fallback).
 
 The AI Host forwards auth HTTP requests to the MCP server, but it does not directly access MongoDB. The MCP server owns password hashing, JWT issuance, refresh-token storage, and refresh-token rotation.
 

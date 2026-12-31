@@ -5,7 +5,7 @@ export function registerStudentTools(server) {
   const fields = {
     name: z.string().trim().min(2).max(100),
     email: z.email(),
-    age: z.number().int().min(1).max(120).optional(),
+    age: z.coerce.number().int().min(1).max(120).optional(),
     course: z.string().trim().max(100).optional(),
   };
   server.registerTool(

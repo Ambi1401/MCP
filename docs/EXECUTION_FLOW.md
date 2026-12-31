@@ -24,7 +24,7 @@ sequenceDiagram
   A->>H: POST /api/chat + Bearer access token
   H->>Auth: Verify JWT and assign role
   Auth-->>H: user/admin role
-  H->>P: Send question and discovered tools
+  H->>P: Send question, relevant role-allowed tools, and selected resource context
   P-->>H: Text or function calls
   opt Function calls requested
     H->>M: callTool(name, arguments)
@@ -62,7 +62,7 @@ sequenceDiagram
 - `POST /api/chat` passes through JWT authentication.
 - Controller requires a non-empty string question up to 2,000 characters.
 - Provider selection comes from the request body or configured default.
-- Provider adapter discovers MCP tools for the caller's role and sends them to the selected model.
+- Provider adapter discovers MCP tools for the caller's role, narrows them by question domain and action, and sends the relevant tools to the selected model. For broad requests about all, every, or 100 students or courses, it reads the matching MCP resource, passes its content as context, and omits the equivalent list/get tools. If no tool domain is recognized, it sends the full role-allowed list.
 - Each adapter handles function calls in a loop capped at five rounds. Calls within a returned batch are executed concurrently.
 - Tool errors are sent back to the model as function results; provider configuration and unsupported-provider errors map to HTTP 400, other failures to 502.
 
